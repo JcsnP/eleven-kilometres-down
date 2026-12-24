@@ -1,5 +1,6 @@
 import type { Species } from './creatures/species';
 import type { Zone } from './depth';
+import type { HistoryEvent } from './trivia';
 
 export interface Blip {
     id: number;
@@ -33,6 +34,10 @@ export const hud = $state({
     tag: null as Species | null,
     /** Zone just entered. */
     banner: null as Zone | null,
+    /** History at the depth just passed. Waits for the banner and hint to clear. */
+    history: null as HistoryEvent | null,
+    /** Ids of all history passed so far, for the logbook. */
+    passed: [] as string[],
     hint: null as string | null,
     arrived: false,
     seconds: 0,

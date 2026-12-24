@@ -15,6 +15,7 @@ import { patchFog, shared } from './shading';
 import { hud } from './state.svelte';
 import { EYE, Submarine } from './submarine';
 import { Terrain } from './terrain';
+import { HISTORY } from './trivia';
 import { Backdrop, HORIZON, SeaSurface, SunShafts, waveHeight } from './water';
 
 /** How the water looks at each depth (world units). */
@@ -113,7 +114,9 @@ export class Game {
     private bumpIn = 0;
     private stuck = 0;
     private readonly known = new Set<string>();
-    private readonly timers = { tag: 0, banner: 0, hint: 0, blips: 0, screen: 0, vents: 0 };
+    /** History already shown on this dive. */
+    private readonly passed = new Set<string>();
+    private readonly timers = { tag: 0, banner: 0, history: 0, hint: 0, blips: 0, screen: 0, vents: 0 };
     private readonly depthTrace: number[] = [0, 0];
     private pixelRatio = 1;
     private readonly perf = { t: 0, n: 0 };
@@ -235,6 +238,8 @@ export class Game {
         this.placeAt(0);
         hud.arrived = false;
         this.reachedFloor = false;
+        this.passed.clear();
+        hud.history = null;
         hud.diving = false;
         hud.seconds = 0;
         hud.lights = false;
@@ -666,6 +671,8 @@ export class Game {
         if (hud.tag && (T.tag -= dt) <= 0) hud.tag = null;
         if (hud.banner && (T.banner -= dt) <= 0) hud.banner = null;
         if (hud.hint && (T.hint -= dt) <= 0) hud.hint = null;
+        // Only counts down while it can be read.
+        if (hud.history && !hud.banner && !hud.hint && !hud.logOpen && (T.history -= dt) <= 0) hud.history = null;
 
         const zone = zoneIndexAt(metres);
         if (zone !== hud.zone || (metres > 3 && !this.entered)) {
@@ -676,11 +683,24 @@ export class Game {
             if (deeper) {
                 hud.banner = ZONES[zone]!;
                 T.banner = 6.5;
+                // A card this interrupts comes back for its full time.
+                T.history = HISTORY_SECONDS;
                 this.sound.zone(zone);
                 if (zone === 1) this.showHint(hud.touch ? 'Tap Sonar to find animals in the dark' : 'Press E to find animals with sonar', 9);
             }
         }
-        if (metres <= 0.5) this.entered = false;
+        if (metres <= 0.5) {
+            this.entered = false;
+            this.passed.clear();
+        }
+        for (const e of HISTORY) {
+            if (metres < e.metres) break;
+            if (this.passed.has(e.id)) continue;
+            this.passed.add(e.id);
+            if (!hud.passed.includes(e.id)) hud.passed.push(e.id);
+            hud.history = e;
+            T.history = HISTORY_SECONDS;
+        }
 
         if (this.frame % 5 === 0) {
             hud.metres = metres;
@@ -783,6 +803,8 @@ export class Game {
     }
 }
 
+/** How long a history card stays up. */
+const HISTORY_SECONDS = 9;
 const AIR = new THREE.Color('#cfeeff');
 const WATER_SKY = new THREE.Color('#8fd6e6');
 const tmpA = new THREE.Vector3();

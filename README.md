@@ -37,6 +37,7 @@ Touch devices get an on-screen stick and buttons.
 ## How it fits together
 
 - `src/game/depth.ts`: zones, and the mapping from world units to real metres. The world is about 2,000 units deep, so a dive takes around seven minutes.
+- `src/game/trivia.ts`: history cards and height comparisons, by depth. Add to the lists to add more.
 - `src/game/field.ts`: the endless canyon, as a density function. `PROFILE` sets how wide it is at each depth.
 - `src/game/surface-nets.ts`, `terrain.ts`: turn the field into chunks around the submarine and drop them behind it.
 - `src/game/decor.ts`: corals, vents, sponges and everything else rooted to the rock, by depth.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FLOOR_DEPTH, MAX_METRES, metresToWorld, worldToMetres, zoneIndexAt, ZONES } from '../src/game/depth';
 import { Field } from '../src/game/field';
 import { CHUNK, meshChunk } from '../src/game/surface-nets';
+import { COMPARISONS, comparisonAt, HISTORY } from '../src/game/trivia';
 
 describe('depth mapping', () => {
     it('is monotonic, reversible and capped at Challenger Deep', () => {
@@ -22,6 +23,24 @@ describe('depth mapping', () => {
             if (i) expect(z.top).toBe(ZONES[i - 1]!.bottom);
         });
         expect(zoneIndexAt(MAX_METRES)).toBe(4);
+    });
+});
+
+describe('trivia', () => {
+    it('is sorted, unique and within reach', () => {
+        for (const depths of [HISTORY.map((e) => e.metres), COMPARISONS.map(([m]) => m)]) {
+            expect(depths).toEqual([...new Set(depths)].sort((a, b) => a - b));
+            expect(depths[0]).toBeGreaterThan(0);
+            expect(depths.at(-1)).toBeLessThan(MAX_METRES);
+        }
+        expect(new Set(HISTORY.map((e) => e.id)).size).toBe(HISTORY.length);
+    });
+
+    it('compares with the largest thing already out-dived', () => {
+        expect(comparisonAt(20)).toBeNull();
+        expect(comparisonAt(827.9)?.[1]).toContain('Shanghai Tower');
+        expect(comparisonAt(828)?.[1]).toContain('Burj Khalifa');
+        expect(comparisonAt(MAX_METRES)?.[0]).toBe(10700);
     });
 });
 

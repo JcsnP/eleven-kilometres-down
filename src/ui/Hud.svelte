@@ -4,6 +4,7 @@
     import { pressureAt, sunlightAt, temperatureAt } from '../game/depth';
     import type { Game } from '../game/game';
     import { hud } from '../game/state.svelte';
+    import { comparisonAt } from '../game/trivia';
     import DepthRail from './DepthRail.svelte';
     import TouchControls from './TouchControls.svelte';
 
@@ -15,6 +16,7 @@
         if (s >= 0.1) return `${s.toFixed(1)}%`;
         return hud.metres < 1000 ? 'A trace' : 'None';
     });
+    const comparison = $derived(comparisonAt(hud.metres));
     const tools = $derived([
         { act: 'lights', key: 'L', label: hud.lights ? 'Lights on' : 'Lights off', on: hud.lights },
         { act: 'sonar', key: 'E', label: 'Sonar', on: false },
@@ -32,6 +34,13 @@
             <div><dt>Water</dt><dd>{temperatureAt(hud.metres).toFixed(1)} °C</dd></div>
             <div><dt>Sunlight</dt><dd>{light}</dd></div>
         </dl>
+        {#if comparison}
+            {#key comparison[0]}
+                <p class="comparison" in:fade={{ duration: 600 }}>
+                    {comparison[1]} <span>({comparison[0].toLocaleString('en-US')} m)</span>
+                </p>
+            {/key}
+        {/if}
     </section>
 
     <DepthRail />
@@ -51,6 +60,14 @@
         {/key}
     {:else if hud.hint}
         <p class="hint" role="status" transition:fade={{ duration: 300 }}>{hud.hint}</p>
+    {:else if hud.history}
+        {#key hud.history.id}
+            <div class="banner history" role="status" in:fade={{ duration: 600, delay: 300 }} out:fade={{ duration: 300 }}>
+                <h2>{hud.history.title}</h2>
+                <p class="where">{hud.history.metres.toLocaleString('en-US')} m. {hud.history.where}</p>
+                <p>{hud.history.text}</p>
+            </div>
+        {/key}
     {/if}
 
     {#if hud.tag}
@@ -135,6 +152,18 @@
         font-weight: 700;
     }
 
+    .comparison {
+        margin-top: 0.75rem;
+        width: min(15rem, 44vw);
+        font-size: 0.875rem;
+        text-wrap: balance;
+        color: var(--mango);
+    }
+
+    .comparison span {
+        white-space: nowrap;
+    }
+
     .blip {
         position: absolute;
         width: 26px;
@@ -182,6 +211,22 @@
         margin: 0.5rem auto 0;
         max-width: 28rem;
         text-wrap: balance;
+    }
+
+    .history h2 {
+        font-size: clamp(1.5rem, 4vmin, 2.25rem);
+        text-wrap: balance;
+    }
+
+    .history .where {
+        margin-top: 0.35rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--mango);
+    }
+
+    .history p:last-child {
+        margin-top: 0.35rem;
     }
 
     .hint {

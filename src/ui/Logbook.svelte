@@ -2,6 +2,7 @@
     import { SPECIES } from '../game/creatures/species';
     import { ZONES } from '../game/depth';
     import { hud } from '../game/state.svelte';
+    import { HISTORY } from '../game/trivia';
 
     let { onclose }: { onclose: () => void } = $props();
     const range = (d: readonly [number, number]) => `${d[0].toLocaleString('en-US')} to ${d[1].toLocaleString('en-US')} m`;
@@ -50,6 +51,23 @@
             </ul>
         </section>
     {/each}
+    <section>
+        <h3>History on the way down</h3>
+        <ul>
+            {#each HISTORY as e (e.id)}
+                <li class={{ seen: hud.passed.includes(e.id) }}>
+                    {#if hud.passed.includes(e.id)}
+                        <strong>{e.title}</strong>
+                        <p>{e.text}</p>
+                        <p class="range">{e.metres.toLocaleString('en-US')} m. {e.where}</p>
+                    {:else}
+                        <strong>Not reached yet</strong>
+                        <p class="range">{e.metres.toLocaleString('en-US')} m</p>
+                    {/if}
+                </li>
+            {/each}
+        </ul>
+    </section>
 </dialog>
 
 <style>
