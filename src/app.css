@@ -1,0 +1,94 @@
+:root {
+    --mango: #ffc01e;
+    --mango-deep: #e08a00;
+    --coral: #ff5a36;
+    --ink: #04202e;
+    --foam: #eef7f1;
+    --lagoon: #1fa7a8;
+    --display: 'Bagel Fat One', system-ui, sans-serif;
+    --text: 'B612', system-ui, sans-serif;
+    --shade: 0 1px 2px rgb(2 20 30 / 0.55), 0 0 18px rgb(2 20 30 / 0.45);
+    --edge: max(1.5rem, env(safe-area-inset-left));
+    font-family: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--foam);
+    background: var(--ink);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+    margin: 0;
+    padding: 0;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+:focus-visible {
+    outline: 3px solid var(--foam);
+    outline-offset: 3px;
+}
+
+kbd {
+    display: inline-block;
+    min-width: 1.75em;
+    padding: 0.05em 0.45em;
+    font: 700 0.8125rem/1.55 var(--text);
+    text-align: center;
+    text-shadow: none;
+    color: var(--ink);
+    background: var(--foam);
+    border-radius: 5px;
+    box-shadow: 0 2px 0 rgb(4 32 46 / 0.55);
+}
+
+/* Moulded, pressable: the submarine's own control buttons. */
+.big-button {
+    border: 0;
+    padding: 0.7rem 1.75rem 0.8rem;
+    font: 400 1.5rem/1.2 var(--display);
+    color: var(--ink);
+    background: var(--mango);
+    border-radius: 999px;
+    box-shadow:
+        inset 0 -5px 0 var(--mango-deep),
+        0 6px 22px rgb(2 20 30 / 0.4);
+    transition: transform 90ms, box-shadow 90ms;
+}
+
+.big-button:hover {
+    background: #ffcd4d;
+}
+
+.big-button:active {
+    transform: translateY(3px);
+    box-shadow:
+        inset 0 -2px 0 var(--mango-deep),
+        0 3px 12px rgb(2 20 30 / 0.4);
+}

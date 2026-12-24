@@ -1,0 +1,10 @@
+{
+    "$schema": "./node_modules/wrangler/config-schema.json",
+    // Also the first part of the public address: eleven-kilometres-down.<your-subdomain>.workers.dev
+    "name": "eleven-kilometres-down",
+    "compatibility_date": "2026-12-17",
+    // Static files only, so there is no Worker script ("main") to run or pay for.
+    "assets": {
+        "directory": "./dist"
+    }
+}
